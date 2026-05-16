@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aura Weather</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sky-dawn:    #1a1a2e;
+    --sky-day:     #0f3460;
+    --sky-noon:    #16213e;
+    --glow-1:      #e94560;
+    --glow-2:      #f5a623;
+    --glow-3:      #4facfe;
+    --glass:       rgba(255,255,255,0.07);
+    --glass-hover: rgba(255,255,255,0.12);
+    --glass-border:rgba(255,255,255,0.15);
+    --text-primary:#ffffff;
+    --text-muted:  rgba(255,255,255,0.55);
+    --text-dim:    rgba(255,255,255,0.35);
+    --blur: blur(20px);
+  }
+
+  body {
+    min-height: 100vh;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--sky-dawn);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  .bg-canvas {
+    position: fixed; inset: 0; z-index: 0;
+    background: linear-gradient(135deg, #0d0d1a 0%, #0f3460 40%, #1a0a2e 80%, #0d0d1a 100%);
+    overflow: hidden;
+  }
+  .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.35; animation: drift 18s ease-in-out infinite; }
+  .orb-1 { width: 500px; height: 500px; background: #e94560; top: -120px; right: -80px; animation-delay: 0s; }
+  .orb-2 { width: 400px; height: 400px; background: #4facfe; bottom: -100px; left: -60px; animation-delay: -6s; }
+  .orb-3 { width: 300px; height: 300px; background: #f5a623; top: 40%; left: 50%; animation-delay: -12s; }
+
+  @keyframes drift {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33%       { transform: translate(-40px, 30px) scale(1.08); }
+    66%       { transform: translate(30px, -20px) scale(0.95); }
+  }
+
+  .stars {
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 25% 60%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 20%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 45%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 10%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 75%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 35% 85%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 70%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 15% 40%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 75% 85%, rgba(255,255,255,0.6) 0%, transparent 100%);
+  }
+
+  .app { position: relative; z-index: 1; max-width: 420px; margin: 0 auto; padding: 2rem 1.25rem 5rem; min-height: 100vh; }
+
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; }
+  .logo { font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; font-weight: 500; letter-spacing: 0.08em; background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.6) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .logo span { color: var(--glow-1); -webkit-text-fill-color: var(--glow-1); }
+  .menu-btn { width: 40px; height: 40px; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; backdrop-filter: var(--blur); transition: background 0.2s; }
+  .menu-btn span { display: block; width: 18px; height: 1.5px; background: rgba(255,255,255,0.7); border-radius: 2px; }
+  .menu-btn:hover { background: var(--glass-hover); }
+
+  .search-wrap { position: relative; margin-bottom: 2rem; }
+  .search-wrap input { width: 100%; padding: 0.85rem 1rem 0.85rem 3rem; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 16px; color: #fff; font-size: 0.95rem; font-family: inherit; backdrop-filter: var(--blur); outline: none; transition: border 0.2s, background 0.2s; }
+  .search-wrap input::placeholder { color: var(--text-muted); }
+  .search-wrap input:focus { border-color: rgba(255,255,255,0.35); background: var(--glass-hover); }
+  .search-icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+  .search-wrap svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+  .main-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 28px; padding: 2rem 1.75rem 1.75rem; backdrop-filter: var(--blur); margin-bottom: 1.25rem; position: relative; overflow: hidden; }
+  .main-card::before { content: ''; position: absolute; top: -1px; left: 30%; right: 30%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); }
+
+  .city-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; }
+  .city-name { font-size: 1.4rem; font-weight: 500; }
+  .city-date { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+  .local-time { font-size: 0.85rem; color: var(--text-dim); margin-top: 2px; }
+
+  .weather-icon-big { font-size: 3.5rem; line-height: 1; filter: drop-shadow(0 0 20px rgba(245,166,35,0.6)); animation: float 4s ease-in-out infinite; }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+  .temp-row { display: flex; align-items: flex-end; gap: 0.75rem; margin-bottom: 0.5rem; }
+  .temp-big { font-family: 'Space Grotesk', sans-serif; font-size: 5.5rem; font-weight: 300; line-height: 1; letter-spacing: -3px; }
+  .temp-unit { font-size: 1.8rem; font-weight: 300; color: var(--text-muted); margin-bottom: 0.8rem; }
+  .weather-desc { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; font-style: italic; font-weight: 300; }
+
+  .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem; border-top: 1px solid var(--glass-border); padding-top: 1.25rem; }
+  .stat { text-align: center; }
+  .stat-icon { font-size: 1.1rem; margin-bottom: 4px; }
+  .stat-val { font-size: 0.95rem; font-weight: 500; }
+  .stat-lbl { font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+
+  .unit-toggle { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; margin-bottom: 1.5rem; }
+  .toggle-btn { padding: 0.3rem 0.75rem; border-radius: 20px; font-size: 0.8rem; cursor: pointer; border: 1px solid var(--glass-border); background: transparent; color: var(--text-muted); font-family: inherit; transition: all 0.2s; }
+  .toggle-btn.active { background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.3); }
+
+  .aura-ring { width: 200px; height: 200px; margin: 0 auto 1.5rem; position: relative; display: flex; align-items: center; justify-content: center; }
+  .ring-svg { position: absolute; inset: 0; animation: spin 30s linear infinite; }
+  .ring-center { width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.15), transparent 60%), linear-gradient(135deg, rgba(79,172,254,0.3), rgba(233,69,96,0.3)); border: 1px solid var(--glass-border); display: flex; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(10px); animation: glow-pulse 3s ease-in-out infinite; }
+  .ring-temp { font-size: 2.2rem; font-weight: 300; font-family: 'Space Grotesk', sans-serif; }
+  .ring-label { font-size: 0.65rem; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes glow-pulse { 0%, 100% { box-shadow: 0 0 30px rgba(79,172,254,0.2), 0 0 60px rgba(233,69,96,0.1); } 50% { box-shadow: 0 0 50px rgba(79,172,254,0.35), 0 0 90px rgba(233,69,96,0.2); } }
+
+  .section-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-dim); margin-bottom: 0.85rem; }
+  .hourly-scroll { display: flex; gap: 0.75rem; overflow-x: auto; padding-bottom: 0.5rem; margin-bottom: 1.25rem; }
+  .hourly-scroll::-webkit-scrollbar { display: none; }
+  .hour-card { flex: 0 0 72px; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 18px; padding: 0.75rem 0.5rem; display: flex; flex-direction: column; align-items: center; gap: 6px; backdrop-filter: var(--blur); cursor: pointer; transition: all 0.2s; }
+  .hour-card:hover { background: var(--glass-hover); transform: translateY(-2px); }
+  .hour-card.active { background: linear-gradient(135deg, rgba(79,172,254,0.3), rgba(233,69,96,0.2)); border-color: rgba(255,255,255,0.3); }
+  .hour-time { font-size: 0.72rem; color: var(--text-muted); }
+  .hour-icon { font-size: 1.4rem; }
+  .hour-temp { font-size: 0.9rem; font-weight: 500; }
+
+  .forecast-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 22px; overflow: hidden; backdrop-filter: var(--blur); margin-bottom: 1.25rem; }
+  .forecast-row { display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 1.25rem; border-bottom: 1px solid var(--glass-border); cursor: pointer; transition: background 0.15s; }
+  .forecast-row:last-child { border-bottom: none; }
+  .forecast-row:hover { background: rgba(255,255,255,0.04); }
+  .fc-day { font-size: 0.85rem; font-weight: 500; width: 52px; }
+  .fc-icon { font-size: 1.2rem; }
+  .fc-desc { font-size: 0.75rem; color: var(--text-muted); flex: 1; padding-left: 0.75rem; }
+  .fc-range { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
+  .fc-lo { color: var(--text-muted); }
+  .fc-bar { width: 40px; height: 3px; border-radius: 2px; overflow: hidden; background: rgba(255,255,255,0.1); }
+  .fc-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--glow-3), var(--glow-1)); }
+
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.25rem; }
+  .info-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 18px; padding: 1rem; backdrop-filter: var(--blur); }
+  .info-label { font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem; }
+  .info-val { font-size: 1.6rem; font-weight: 300; font-family: 'Space Grotesk', sans-serif; }
+  .info-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+
+  .sun-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 18px; padding: 1rem 1.25rem; backdrop-filter: var(--blur); margin-bottom: 1.25rem; }
+  .sun-times { display: flex; justify-content: space-between; margin-bottom: 0.6rem; font-size: 0.85rem; }
+  .sun-times span:last-child { color: var(--text-muted); }
+  .sun-progress { position: relative; height: 32px; }
+  .sun-track { position: absolute; bottom: 8px; left: 0; right: 0; height: 2px; background: rgba(255,255,255,0.12); border-radius: 2px; }
+  .sun-done { position: absolute; bottom: 8px; left: 0; height: 2px; background: linear-gradient(90deg, var(--glow-2), var(--glow-1)); border-radius: 2px; transition: width 1s ease; }
+  .sun-dot { position: absolute; bottom: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--glow-2); border: 2px solid #fff; transform: translateX(-50%); box-shadow: 0 0 12px var(--glow-2); transition: left 1s ease; }
+  .sun-arc { position: absolute; bottom: 8px; left: 0; right: 0; height: 28px; border-radius: 50% 50% 0 0 / 100% 100% 0 0; border: 1px dashed rgba(255,255,255,0.12); border-bottom: none; }
+
+  .map-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 22px; height: 140px; backdrop-filter: var(--blur); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+  .map-dots { position: absolute; inset: 0; background-image: radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.3) 0%, transparent 100%), radial-gradient(1px 1px at 60% 50%, rgba(255,255,255,0.2) 0%, transparent 100%), radial-gradient(1px 1px at 40% 70%, rgba(255,255,255,0.3) 0%, transparent 100%); }
+  .map-pin { font-size: 2rem; position: relative; z-index: 1; filter: drop-shadow(0 4px 12px rgba(233,69,96,0.6)); }
+  .map-label { position: absolute; bottom: 0.75rem; right: 1rem; font-size: 0.72rem; color: var(--text-dim); }
+  .map-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 30px 30px; }
+
+  .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 420px; background: rgba(13,13,26,0.85); backdrop-filter: blur(24px); border-top: 1px solid var(--glass-border); display: flex; justify-content: space-around; padding: 0.75rem 1rem 1.25rem; z-index: 10; }
+  .nav-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.65rem; color: var(--text-dim); cursor: pointer; transition: color 0.2s; background: none; border: none; font-family: inherit; letter-spacing: 0.04em; text-transform: uppercase; }
+  .nav-btn.active { color: #fff; }
+  .nav-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .nav-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--glow-1); margin-top: 2px; opacity: 0; }
+  .nav-btn.active .nav-dot { opacity: 1; }
+
+  .main-card { animation: slideUp 0.6s ease both; }
+  .hourly-scroll { animation: slideUp 0.6s 0.1s ease both; opacity: 0; animation-fill-mode: both; }
+  .forecast-card { animation: slideUp 0.6s 0.2s ease both; opacity: 0; animation-fill-mode: both; }
+  .info-grid { animation: slideUp 0.6s 0.3s ease both; opacity: 0; animation-fill-mode: both; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<div class="bg-canvas">
+  <div class="stars"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<div class="app">
+  <div class="header">
+    <div class="logo">AU<span>R</span>A</div>
+    <button class="menu-btn"><span></span><span></span><span></span></button>
+  </div>
+
+  <div class="search-wrap">
+    <span class="search-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span>
+    <input type="text" placeholder="Shahar qidiring..." id="searchInput" />
+  </div>
+
+  <div class="unit-toggle">
+    <button class="toggle-btn active" id="btnC" onclick="setUnit('C')">°C</button>
+    <button class="toggle-btn" id="btnF" onclick="setUnit('F')">°F</button>
+  </div>
+
+  <div class="main-card">
+    <div class="city-row">
+      <div>
+        <div class="city-name" id="cityName">Toshkent</div>
+        <div class="city-date" id="cityDate"></div>
+        <div class="local-time" id="localTime"></div>
+      </div>
+      <div class="weather-icon-big" id="mainIcon">🌤️</div>
+    </div>
+
+    <div class="aura-ring">
+      <svg class="ring-svg" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="90" fill="none" stroke="url(#ringGrad)" stroke-width="1" stroke-dasharray="8 6" opacity="0.5"/>
+        <circle cx="100" cy="100" r="75" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="0.5" stroke-dasharray="3 10"/>
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#4facfe"/>
+            <stop offset="50%" stop-color="#e94560"/>
+            <stop offset="100%" stop-color="#f5a623"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="ring-center">
+        <div class="ring-temp" id="ringTemp">28°</div>
+        <div class="ring-label">feels like</div>
+      </div>
+    </div>
+
+    <div class="temp-row">
+      <div class="temp-big" id="tempBig">28</div>
+      <div class="temp-unit" id="tempUnit">°C</div>
+    </div>
+    <div class="weather-desc" id="weatherDesc">Qisman bulutli, yoqimli havo</div>
+
+    <div class="stats-row">
+      <div class="stat"><div class="stat-icon">💧</div><div class="stat-val" id="humidity">45%</div><div class="stat-lbl">Namlik</div></div>
+      <div class="stat"><div class="stat-icon">💨</div><div class="stat-val" id="wind">12 km/s</div><div class="stat-lbl">Shamol</div></div>
+      <div class="stat"><div class="stat-icon">👁️</div><div class="stat-val" id="visibility">10 km</div><div class="stat-lbl">Ko'rinish</div></div>
+    </div>
+  </div>
+
+  <div class="section-title">Soatlik prognoz</div>
+  <div class="hourly-scroll" id="hourlyScroll"></div>
+
+  <div class="section-title">5 kunlik prognoz</div>
+  <div class="forecast-card" id="forecastCard"></div>
+
+  <div class="info-grid">
+    <div class="info-card"><div class="info-label">UV indeks</div><div class="info-val" id="uvVal">6</div><div class="info-sub">O'rtacha</div></div>
+    <div class="info-card"><div class="info-label">Bosim</div><div class="info-val" id="pressVal">1013</div><div class="info-sub">hPa</div></div>
+    <div class="info-card"><div class="info-label">Shudring nuqtasi</div><div class="info-val" id="dewVal">14°</div><div class="info-sub">Quruq havo</div></div>
+    <div class="info-card"><div class="info-label">Havo sifati</div><div class="info-val" id="aqiVal">72</div><div class="info-sub" id="aqiSub">Yaxshi</div></div>
+  </div>
+
+  <div class="sun-card">
+    <div class="section-title">Quyosh</div>
+    <div class="sun-times"><span>🌅 05:43</span><span>🌇 20:18</span></div>
+    <div class="sun-progress">
+      <div class="sun-arc"></div>
+      <div class="sun-track"></div>
+      <div class="sun-done" id="sunDone" style="width:60%"></div>
+      <div class="sun-dot" id="sunDot" style="left:60%"></div>
+    </div>
+  </div>
+
+  <div class="section-title">Joylashuv</div>
+  <div class="map-card">
+    <div class="map-grid"></div>
+    <div class="map-dots"></div>
+    <div class="map-pin">📍</div>
+    <div class="map-label">41.30°N · 69.24°E</div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active">
+    <svg viewBox="0 0 24 24"><path d="M3 12L12 3L21 12V20A1 1 0 0 1 20 21H15V16H9V21H4A1 1 0 0 1 3 20V12Z"/></svg>
+    Bosh<div class="nav-dot"></div>
+  </button>
+  <button class="nav-btn" onclick="this.closest('nav').querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active')">
+    <svg viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+    Havo<div class="nav-dot"></div>
+  </button>
+  <button class="nav-btn" onclick="this.closest('nav').querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active')">
+    <svg viewBox="0 0 24 24"><path d="M21 10H3M21 6H3M21 14H3M21 18H3"/></svg>
+    Prognoz<div class="nav-dot"></div>
+  </button>
+  <button class="nav-btn" onclick="this.closest('nav').querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93L17.66 6.34M22 12H20M17.66 17.66L19.07 19.07M12 20V22M6.34 17.66L4.93 19.07M4 12H2M6.34 6.34L4.93 4.93"/></svg>
+    Sozlama<div class="nav-dot"></div>
+  </button>
+</nav>
+
+<script>
+const CITIES = {
+  'Toshkent':  { temp:28, desc:'Qisman bulutli, yoqimli havo', icon:'🌤️', hum:45, wind:12, vis:10, uv:6,  press:1013, dew:14, aqi:72, aqis:'Yaxshi',    lat:'41.30°N', lon:'69.24°E' },
+  'Samarqand': { temp:31, desc:'Jazirama, quruq havo',          icon:'☀️',  hum:30, wind:8,  vis:12, uv:9,  press:1009, dew:10, aqi:55, aqis:'Yaxshi',    lat:'39.65°N', lon:'66.97°E' },
+  'Namangan':  { temp:26, desc:'Bulutli, momaqaldiroq ehtimoli',icon:'⛈️', hum:60, wind:18, vis:7,  uv:3,  press:1010, dew:18, aqi:88, aqis:"O'rtacha",  lat:'41.00°N', lon:'71.67°E' },
+  'Buxoro':    { temp:33, desc:'Quyoshli, issiq',                icon:'🌞', hum:22, wind:15, vis:15, uv:10, press:1007, dew:8,  aqi:60, aqis:'Yaxshi',    lat:'39.77°N', lon:'64.43°E' },
+  'Andijon':   { temp:25, desc:'Yengil bulut, salqin',           icon:'🌥️', hum:55, wind:10, vis:9,  uv:5,  press:1012, dew:16, aqi:80, aqis:"O'rtacha",  lat:'40.78°N', lon:'72.34°E' },
+  'Nukus':     { temp:35, desc:"Issiq, quruq cho'l havosi",      icon:'🌵', hum:18, wind:20, vis:14, uv:11, press:1005, dew:5,  aqi:95, aqis:"O'rtacha",  lat:'42.46°N', lon:'59.62°E' },
+  "Farg'ona":  { temp:27, desc:'Yoqimli, salqin shabada',        icon:'🌬️', hum:50, wind:14, vis:11, uv:6,  press:1011, dew:15, aqi:65, aqis:'Yaxshi',    lat:'40.38°N', lon:'71.78°E' },
+  'Qarshi':    { temp:32, desc:'Quyoshli, issiq va quruq',       icon:'☀️',  hum:25, wind:12, vis:13, uv:9,  press:1008, dew:9,  aqi:58, aqis:'Yaxshi',    lat:'38.86°N', lon:'65.80°E' },
+  'Termiz':    { temp:38, desc:"Juda issiq, o'ta jazirama",      icon:'🔥', hum:15, wind:10, vis:12, uv:12, press:1004, dew:4,  aqi:70, aqis:'Yaxshi',    lat:'37.22°N', lon:'67.28°E' },
+};
+
+let currentUnit = 'C', currentCity = 'Toshkent';
+
+const hourlyData = [
+  {t:'Hozir',icon:'🌤️',temp:28},{t:'14:00',icon:'☀️',temp:30},{t:'15:00',icon:'☀️',temp:31},
+  {t:'16:00',icon:'🌤️',temp:29},{t:'17:00',icon:'⛅',temp:27},{t:'18:00',icon:'🌥️',temp:25},
+  {t:'19:00',icon:'🌇',temp:23},{t:'20:00',icon:'🌙',temp:21},{t:'21:00',icon:'🌙',temp:20},{t:'22:00',icon:'⭐',temp:19},
+];
+const forecastData = [
+  {day:'Bugun',     icon:'🌤️',desc:'Qisman bulutli',lo:18,hi:30,pct:55},
+  {day:'Ertaga',    icon:'☀️', desc:'Quyoshli',      lo:20,hi:33,pct:80},
+  {day:'Seshanba',  icon:'⛈️',desc:'Momaqaldiroq',  lo:16,hi:26,pct:30},
+  {day:'Chorshanba',icon:'🌧️',desc:"Yomg'ir",       lo:15,hi:24,pct:25},
+  {day:'Payshanba', icon:'⛅', desc:'Aralash',        lo:17,hi:27,pct:45},
+];
+
+function toF(c){return Math.round(c*9/5+32);}
+function d(c){return currentUnit==='C'?c:toF(c);}
+
+function setUnit(u){
+  currentUnit=u;
+  document.getElementById('btnC').classList.toggle('active',u==='C');
+  document.getElementById('btnF').classList.toggle('active',u==='F');
+  renderCity(currentCity); renderHourly(); renderForecast();
+}
+
+function renderCity(name){
+  const c=CITIES[name]||CITIES['Toshkent']; currentCity=name;
+  document.getElementById('cityName').textContent=name;
+  document.getElementById('mainIcon').textContent=c.icon;
+  document.getElementById('tempBig').textContent=d(c.temp);
+  document.getElementById('tempUnit').textContent='°'+currentUnit;
+  document.getElementById('ringTemp').textContent=d(Math.round(c.temp*0.9))+'°';
+  document.getElementById('weatherDesc').textContent=c.desc;
+  document.getElementById('humidity').textContent=c.hum+'%';
+  document.getElementById('wind').textContent=c.wind+' km/s';
+  document.getElementById('visibility').textContent=c.vis+' km';
+  document.getElementById('uvVal').textContent=c.uv;
+  document.getElementById('pressVal').textContent=c.press;
+  document.getElementById('dewVal').textContent=d(c.dew)+'°';
+  document.getElementById('aqiVal').textContent=c.aqi;
+  document.getElementById('aqiSub').textContent=c.aqis;
+  document.querySelector('.map-label').textContent=c.lat+' · '+c.lon;
+}
+
+function renderHourly(){
+  const c=CITIES[currentCity]||CITIES['Toshkent'];
+  const off=c.temp-28;
+  const el=document.getElementById('hourlyScroll');
+  el.innerHTML=hourlyData.map((h,i)=>
+    `<div class="hour-card${i===0?' active':''}">
+      <div class="hour-time">${h.t}</div>
+      <div class="hour-icon">${h.icon}</div>
+      <div class="hour-temp">${d(h.temp+off)}°</div>
+    </div>`).join('');
+  el.querySelectorAll('.hour-card').forEach(card=>{
+    card.addEventListener('click',()=>{
+      el.querySelectorAll('.hour-card').forEach(c=>c.classList.remove('active'));
+      card.classList.add('active');
+    });
+  });
+}
+
+function renderForecast(){
+  const c=CITIES[currentCity]||CITIES['Toshkent'];
+  const off=c.temp-28;
+  document.getElementById('forecastCard').innerHTML=forecastData.map(f=>
+    `<div class="forecast-row">
+      <div class="fc-day">${f.day}</div>
+      <div class="fc-icon">${f.icon}</div>
+      <div class="fc-desc">${f.desc}</div>
+      <div class="fc-range">
+        <span class="fc-lo">${d(f.lo+off)}°</span>
+        <div class="fc-bar"><div class="fc-fill" style="width:${f.pct}%"></div></div>
+        <span>${d(f.hi+off)}°</span>
+      </div>
+    </div>`).join('');
+}
+
+function updateDateTime(){
+  const now=new Date();
+  const days=['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'];
+  const months=['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentabr','Oktabr','Noyabr','Dekabr'];
+  document.getElementById('cityDate').textContent=`${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}`;
+  document.getElementById('localTime').textContent=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')} mahalliy vaqt`;
+  const mins=now.getHours()*60+now.getMinutes();
+  const pct=Math.min(100,Math.max(0,Math.round((mins-343)/(1218-343)*100)));
+  document.getElementById('sunDone').style.width=pct+'%';
+  document.getElementById('sunDot').style.left=pct+'%';
+}
+
+document.getElementById('searchInput').addEventListener('keydown',function(e){
+  if(e.key==='Enter'){
+    const q=this.value.trim();
+    const found=Object.keys(CITIES).find(k=>k.toLowerCase().includes(q.toLowerCase()));
+    if(found){renderCity(found);renderHourly();renderForecast();this.value='';}
+  }
+});
+
+renderCity('Toshkent'); renderHourly(); renderForecast(); updateDateTime();
+setInterval(updateDateTime,30000);
+</script>
+</body>
+</html>
+</body>
+</html>
